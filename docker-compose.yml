@@ -1,0 +1,58 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: .                     # root, so the image can COPY prompt_to_prompt/ + backend/
+      dockerfile: backend/Dockerfile
+    image: prompt-to-prompt-backend
+    ports:
+      - "8000:8000"
+    environment:
+      ENV: production
+      DEBUG: "false"
+      CORS_ORIGINS: '["http://localhost:3000"]'
+      DATABASE_URL: sqlite:///./storage/app.db
+      DEFAULT_MODEL_ID: ${DEFAULT_MODEL_ID:-CompVis/stable-diffusion-v1-4}
+      HF_TOKEN: ${HF_TOKEN:-}
+      LOAD_MODEL_ON_STARTUP: ${LOAD_MODEL_ON_STARTUP:-true}
+      LOW_RESOURCE: ${LOW_RESOURCE:-false}
+    volumes:
+      - backend_storage:/app/backend/storage      # SQLite DB + generated/uploaded images
+      - hf_cache:/home/appuser/.cache/huggingface  # model weights, persisted across restarts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s   # generous: first boot downloads multi-GB model weights
+      retries: 3
+    # --- GPU support (uncomment on a host with the NVIDIA Container
+    #     Toolkit installed; omit entirely for CPU or Apple Silicon hosts,
+    #     where DEVICE=mps only applies when running the backend natively,
+    #     not in a Linux container) ---
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: prompt-to-prompt-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  backend_storage:
+  hf_cache:

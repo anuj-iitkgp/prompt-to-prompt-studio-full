@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prompt-to-prompt"
+version = "0.1.0"
+description = "Modularized, dependency-modernized packaging of Google's Prompt-to-Prompt (Hertz et al., 2022)"
+readme = "ATTRIBUTION.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "torch>=2.2",
+    "diffusers>=0.27",
+    "transformers>=4.38",
+    "accelerate>=0.27",
+    "pillow>=10.0",
+    "numpy>=1.26",
+]
+
+[tool.setuptools]
+package-dir = { "prompt_to_prompt" = "." }
+packages = ["prompt_to_prompt"]

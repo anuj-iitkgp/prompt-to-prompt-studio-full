@@ -1,0 +1,19 @@
+fastapi>=0.111
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+sqlalchemy>=2.0
+python-multipart>=0.0.9
+pillow>=10.0
+numpy>=1.26
+
+# Inference engine (also declared in prompt_to_prompt/pyproject.toml;
+# duplicated here so `pip install -r requirements.txt` alone works even
+# before `pip install -e ../prompt_to_prompt` runs, e.g. in some CI setups)
+torch>=2.2
+diffusers>=0.27
+transformers>=4.38
+accelerate>=0.27
+
+# Installed separately as an editable local package - see Dockerfile:
+# -e ../prompt_to_prompt

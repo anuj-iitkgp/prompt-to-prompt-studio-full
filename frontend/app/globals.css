@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Design tokens - "darkroom studio" direction.
+
+  This is an image-editing tool built around a research algorithm
+  (cross-attention control), so the palette draws from the photographic
+  darkroom rather than a generic SaaS dashboard: warm near-black instead
+  of pure black or cream, a safelight red as the single signature accent
+  (used sparingly - primary actions, focus states), and a cool
+  "cross-attention" cyan reserved specifically for diff/highlight states
+  (the blended region in an edit, the compare-slider handle) so it reads
+  as functional, not decorative.
+*/
+:root {
+  --bg: 32 14% 7%;              /* #14120F warm near-black */
+  --surface: 30 12% 11%;         /* #1E1B17 */
+  --surface-2: 28 10% 15%;       /* #2A2521 */
+  --border: 28 12% 22%;          /* #4A4034 */
+  --text: 40 33% 93%;            /* #F4EFE6 warm paper white */
+  --text-muted: 32 12% 62%;      /* #A69C8C */
+  --safelight: 10 82% 55%;       /* #E8482C signature accent */
+  --safelight-foreground: 40 33% 96%;
+  --attention: 172 62% 68%;      /* #6FE7DD cross-attention cyan */
+  --destructive: 4 72% 55%;
+}
+
+.light {
+  --bg: 40 38% 96%;              /* #F7F3EA warm paper */
+  --surface: 40 30% 99%;
+  --surface-2: 38 25% 93%;
+  --border: 34 18% 82%;
+  --text: 30 20% 12%;
+  --text-muted: 30 10% 40%;
+  --safelight: 10 75% 46%;
+  --safelight-foreground: 40 33% 98%;
+  --attention: 178 55% 34%;
+  --destructive: 4 68% 45%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background-color: hsl(var(--bg));
+  color: hsl(var(--text));
+}
+
+::selection {
+  background-color: hsl(var(--safelight) / 0.35);
+}
+
+/* Visible keyboard focus everywhere, per accessibility floor */
+:focus-visible {
+  outline: 2px solid hsl(var(--safelight));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Frame-number utility - used for the sequential step/gallery numbering
+   where order is real information (diffusion step N of 50, frame 01/02) */
+.frame-number {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
